@@ -488,14 +488,60 @@ const COLOR_OTHER = '#B9A97C';
 // felhő-szinkronos módra vált — nincs más teendő, ugyanez a fájl mindkét
 // módban működik.
 const firebaseConfig = {
-  apiKey: "IDE_JÖN",
-  authDomain: "IDE_JÖN.firebaseapp.com",
-  projectId: "IDE_JÖN",
-  storageBucket: "IDE_JÖN.appspot.com",
-  messagingSenderId: "IDE_JÖN",
-  appId: "IDE_JÖN"
+  apiKey: "AIzaSyB5a4IQS8ysTRb_khJjoe3tJpcA8SMQgH0",
+  authDomain: "ktsg-f1df3.firebaseapp.com",
+  projectId: "ktsg-f1df3",
+  storageBucket: "ktsg-f1df3.firebasestorage.app",
+  messagingSenderId: "333876970773",
+  appId: "1:333876970773:web:83b05977e2f4bc6571551c"
 };
 const firebaseConfigured = !!firebaseConfig.apiKey && firebaseConfig.apiKey !== "IDE_JÖN";
+
+const PALETTE = [
+  {bg:'#F5E9DB', flap:'#EDD8BC'},
+  {bg:'#E3EEE1', flap:'#CFE3CB'},
+  {bg:'#F1E1E7', flap:'#E6C9D3'},
+  {bg:'#E1E9EF', flap:'#CAD9E3'},
+  {bg:'#F8EFCB', flap:'#EFDCA2'},
+  {bg:'#E9E1F1', flap:'#D7C9E9'},
+  {bg:'#F0E7D0', flap:'#E3D3A9'},
+  {bg:'#DEECE5', flap:'#C4DED4'},
+];
+
+const DEFAULT_ENVELOPES = [
+  {id:'env-lakhatas', name:'Lakhatás', budget:null, color:0},
+  {id:'env-rezsi', name:'Rezsi', budget:null, color:3},
+  {id:'env-elelmiszer', name:'Élelmiszer', budget:null, color:7},
+  {id:'env-kozlekedes', name:'Közlekedés', budget:null, color:5},
+  {id:'env-egeszseg', name:'Egészség', budget:null, color:2},
+  {id:'env-szorakozas', name:'Szórakozás', budget:null, color:4},
+  {id:'env-ruhazat', name:'Ruházat', budget:null, color:6},
+  {id:'env-megtakaritas', name:'Megtakarítás', budget:null, color:1},
+];
+
+let entries = [];
+let envelopes = [];
+let recurring = [];
+let unpaidItems = [];
+let goals = [];
+let current = new Date();
+current.setDate(1);
+let addTxOpen = false;
+let addEnvOpen = false;
+let addRecOpen = false;
+let addUnpaidOpen = false;
+let addGoalOpen = false;
+let newEnvColor = 0;
+let pendingDelete = null;
+let pendingDeleteRec = null;
+let pendingDeleteUnpaid = null;
+let pendingDeleteGoal = null;
+let contribGoalId = null;
+let editingTxId = null;
+let settledOpen = false;
+
+const app = document.getElementById('app');
+const monthLabel = document.getElementById('monthLabel');
 
 let currentUid = null;
 let storage;
@@ -619,52 +665,6 @@ if(firebaseConfigured){
   await ensureRecurringForMonth();
   render();
 }
-
-const PALETTE = [
-  {bg:'#F5E9DB', flap:'#EDD8BC'},
-  {bg:'#E3EEE1', flap:'#CFE3CB'},
-  {bg:'#F1E1E7', flap:'#E6C9D3'},
-  {bg:'#E1E9EF', flap:'#CAD9E3'},
-  {bg:'#F8EFCB', flap:'#EFDCA2'},
-  {bg:'#E9E1F1', flap:'#D7C9E9'},
-  {bg:'#F0E7D0', flap:'#E3D3A9'},
-  {bg:'#DEECE5', flap:'#C4DED4'},
-];
-
-const DEFAULT_ENVELOPES = [
-  {id:'env-lakhatas', name:'Lakhatás', budget:null, color:0},
-  {id:'env-rezsi', name:'Rezsi', budget:null, color:3},
-  {id:'env-elelmiszer', name:'Élelmiszer', budget:null, color:7},
-  {id:'env-kozlekedes', name:'Közlekedés', budget:null, color:5},
-  {id:'env-egeszseg', name:'Egészség', budget:null, color:2},
-  {id:'env-szorakozas', name:'Szórakozás', budget:null, color:4},
-  {id:'env-ruhazat', name:'Ruházat', budget:null, color:6},
-  {id:'env-megtakaritas', name:'Megtakarítás', budget:null, color:1},
-];
-
-let entries = [];
-let envelopes = [];
-let recurring = [];
-let unpaidItems = [];
-let goals = [];
-let current = new Date();
-current.setDate(1);
-let addTxOpen = false;
-let addEnvOpen = false;
-let addRecOpen = false;
-let addUnpaidOpen = false;
-let addGoalOpen = false;
-let newEnvColor = 0;
-let pendingDelete = null;
-let pendingDeleteRec = null;
-let pendingDeleteUnpaid = null;
-let pendingDeleteGoal = null;
-let contribGoalId = null;
-let editingTxId = null;
-let settledOpen = false;
-
-const app = document.getElementById('app');
-const monthLabel = document.getElementById('monthLabel');
 
 function uid(){ return 'id-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7); }
 
